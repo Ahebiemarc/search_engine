@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Recherche d’articles · index inversé{% endblock %}
+{% block body %}
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Master recherche · Raisonnement automatique &amp; IA</p>
+    <h1>Moteur de recherche à index inversé</h1>
+    <form method="get" class="search">
+      <input type="text" name="q" value="{{ q }}" autofocus
+             placeholder='ex : theorem proving, "SAT solver", learning -neural'>
+      <button type="submit">Rechercher</button>
+
+      <div class="options">
+        <fieldset>
+          <legend>Moteur</legend>
+          {% for key, eng in engines.items() %}
+          <label class="chip"><input type="radio" name="engine" value="{{ key }}" {{ 'checked' if engine == key }}>
+            <span><i class="dot {{ 'on' if status[key] }}"></i>{{ eng.label }}</span></label>
+          {% endfor %}
+          <label class="chip"><input type="radio" name="engine" value="all" {{ 'checked' if engine == 'all' }}>
+            <span>⚖ Comparer les 3</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Mots</legend>
+          <label class="chip"><input type="radio" name="mode" value="OR" {{ 'checked' if mode == 'OR' }}><span>OR (au moins un)</span></label>
+          <label class="chip"><input type="radio" name="mode" value="AND" {{ 'checked' if mode == 'AND' }}><span>AND (tous)</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Classement</legend>
+          <label class="chip"><input type="radio" name="ranking" value="bm25" {{ 'checked' if ranking == 'bm25' }}><span>BM25</span></label>
+          <label class="chip"><input type="radio" name="ranking" value="tfidf" {{ 'checked' if ranking == 'tfidf' }}><span>TF-IDF</span></label>
+        </fieldset>
+      </div>
+    </form>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <section class="results">
+    {% if not q %}
+      <div class="empty">
+        <h2>Essayez une recherche</h2>
+        <p>Syntaxe : <code>theorem proving</code> · <code>"theorem proving"</code> (phrase exacte) · <code>sat -neural</code> (exclusion)</p>
+      </div>
+    {% elif not panels %}
+      <div class="empty"><p>Index indisponible : lancez <code>python cli.py index</code>.</p></div>
+    {% endif %}
+
+    <div class="panels {{ 'multi' if panels|length > 1 }}">
+      {% for p in panels %}
+      <div class="panel">
+        <div class="panel-head">
+          <h2>{{ p.label }}</h2>
+          {% if not p.error %}<span class="badge">{{ p.total }} résultat(s) · {{ '%.2f'|format(p.ms) }} ms · {{ p.ranking|upper }}</span>{% endif %}
+        </div>
+        {% if p.error %}
+          <div class="error">⚠ {{ p.error }}</div>
+        {% elif not p.hits %}
+          <div class="empty"><p>Aucun résultat.</p></div>
+        {% endif %}
+        {% for h in p.hits %}
+        <article class="hit">
+          <div class="hit-top">
+            <span class="rank">{{ loop.index }}</span>
+            <h3>{% if h.url %}<a href="{{ h.url }}" target="_blank" rel="noopener">{{ h.title|safe }}</a>{% else %}{{ h.title|safe }}{% endif %}</h3>
+            <span class="score">{{ '%.2f'|format(h.score) }}</span>
+          </div>
+          <p>{{ h.snippet|safe }}</p>
+          <small>{{ h.id }}</small>
+        </article>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside>
+    {% if stats %}
+    <div class="card">
+      <h2>Index inversé</h2>
+      <dl class="stats">
+        <div><dt>{{ stats.docs }}</dt><dd>documents</dd></div>
+        <div><dt>{{ stats.vocab }}</dt><dd>termes</dd></div>
+        <div><dt>{{ stats.postings }}</dt><dd>postings</dd></div>
+        <div><dt>{{ stats.avgdl }}</dt><dd>termes / doc</dd></div>
+      </dl>
+    </div>
+    {% endif %}
+    <div class="card">
+      <h2>Explorer l’index</h2>
+      <p class="muted">Voir dans quels documents apparaît un terme.</p>
+      <form id="lookup"><input id="term" type="text" placeholder="ex : proving"><button>Voir</button></form>
+      <div id="postings"></div>
+    </div>
+  </aside>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

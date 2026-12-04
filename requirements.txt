@@ -1,0 +1,4 @@
+flask>=3.0
+whoosh>=2.7.4
+elasticsearch>=8.15,<9
+pytest>=8.0

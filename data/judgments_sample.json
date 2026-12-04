@@ -1,0 +1,40 @@
+{
+  "automated theorem proving": [
+    "s01",
+    "s02",
+    "s03",
+    "s04"
+  ],
+  "SAT solver": [
+    "s05",
+    "s06",
+    "s07",
+    "s08",
+    "s17"
+  ],
+  "description logic ontology": [
+    "s09",
+    "s10",
+    "s11"
+  ],
+  "knowledge graph": [
+    "s12",
+    "s13",
+    "s14"
+  ],
+  "language models reasoning": [
+    "s04",
+    "s15",
+    "s16",
+    "s17"
+  ],
+  "reinforcement learning": [
+    "s19",
+    "s20",
+    "s21"
+  ],
+  "BM25 ranking": [
+    "s24",
+    "s25"
+  ]
+}
